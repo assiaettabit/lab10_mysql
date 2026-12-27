@@ -33,3 +33,35 @@ mysql -u root -p --default-character-set=utf8mb4 universite_prod < universite_de
 Vérification dans `universite_prod` : les tables, les données, le trigger, la procédure et l’événement sont présents.
 
 ![Vérification](06_verification.png)
+
+
+## Étape 3 : Export/Import partiel et filtres
+
+Export de la structure seule :
+
+```bat
+mysqldump -u root -p --default-character-set=utf8mb4 --no-data universite_dev > schema_dev.sql
+```
+
+![Structure](07_structure.png)
+
+Export des données de la table ETUDIANT uniquement (`--skip-triggers` évite l’erreur « Trigger already exists » à l’import) :
+
+```bat
+mysqldump -u root -p --default-character-set=utf8mb4 --no-create-info --skip-triggers universite_dev ETUDIANT > data_etudiants.sql
+```
+
+![Données ETUDIANT](08_donnees_etudiants.png)
+
+Import des deux fragments, la structure en premier :
+
+```bat
+mysql -u root -p --default-character-set=utf8mb4 universite_prod < schema_dev.sql
+mysql -u root -p --default-character-set=utf8mb4 universite_prod < data_etudiants.sql
+```
+
+![Import partiel](09_import_partiel.png)
+
+Résultat : les 3 tables existent, ETUDIANT contient 3 lignes, COURS et INSCRIPTION sont vides.
+
+![Vérification](10_verification_partielle.png)
