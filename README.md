@@ -169,3 +169,25 @@ WHERE date_inscription < CURDATE() - INTERVAL 10 YEAR;
 Résultat final : 3 étudiants, 3 cours et 3 inscriptions.
 
 ![Événement](23_event_verification.png)
+
+## Étape 8 : Synchronisation incrémentale
+
+Ajout d’une inscription dans `universite_dev`, puis export des seules inscriptions postérieures au 01/01/2025 :
+
+```bat
+mysqldump -u root -p --default-character-set=utf8mb4 --no-create-info --skip-triggers --replace universite_dev INSCRIPTION --where="date_inscription > '2025-01-01'" > recent_ins.sql
+```
+
+`--no-create-info` évite de supprimer et recréer la table de production. `--replace` évite les erreurs de doublons.
+
+![Export incrémental](24_export_incremental.png)
+
+Import dans la production :
+
+```bat
+mysql -u root -p --default-character-set=utf8mb4 universite_prod < recent_ins.sql
+```
+
+La table INSCRIPTION de `universite_prod` contient maintenant 4 lignes, dont la nouvelle.
+
+![Import incrémental](25_import_incremental.png)
