@@ -88,3 +88,35 @@ mysql -u root -p --default-character-set=utf8mb4 < universite_prod_pump.sql
 Les 3 tables contiennent chacune 3 lignes. Remarque : `mysqlpump` est déprécié depuis MySQL 8.0.34.
 
 ![Vérification](13_verification_pump.png)
+
+## Étape 5 : CSV avec SELECT … INTO OUTFILE et LOAD DATA INFILE
+
+Sous Windows, le dossier autorisé est donné par `secure_file_priv`. Export de la table INSCRIPTION :
+
+```sql
+USE universite_dev;
+SELECT *
+INTO OUTFILE 'C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/inscriptions_lab10.csv'
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+FROM INSCRIPTION;
+```
+
+![Export CSV](14_export_csv.png)
+
+Import dans une table de travail de même structure :
+
+```sql
+CREATE TABLE inscriptions_csv LIKE INSCRIPTION;
+
+LOAD DATA INFILE 'C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/inscriptions_lab10.csv'
+INTO TABLE inscriptions_csv
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n';
+```
+
+Les 3 lignes sont importées, sans avertissement.
+
+![Import CSV](15_import_csv.png)
