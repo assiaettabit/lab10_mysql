@@ -205,3 +205,27 @@ chmod +x migrate.sh
 ```
 
 ![Script](26_script.png)
+
+## Étape 10 : Livrables
+
+Scripts : `universite_dev_full.sql`, `universite_dev_pump.sql` et `migrate.sh`.
+
+Contenu exporté (SQL et CSV) :
+
+![SQL](27_contenu_sql.png)
+
+![CSV](28_contenu_csv.png)
+
+Base `universite_prod` après import :
+
+![Production](29_prod_final.png)
+
+## Rapport : comparaison des méthodes
+
+**mysqldump** : simple, fiable et flexible (`--no-data`, `--where`). En revanche, il travaille avec un seul thread, donc il est lent sur les grandes bases.
+
+**mysqlpump** : exporte en parallèle. Mais il est déprécié depuis MySQL 8.0.34, et j’ai dû remplacer le nom de la base pour importer dans `universite_prod`.
+
+**MySQL Shell** : rapide (multi-thread), et permet de charger vers un autre nom de schéma. Il demande une installation séparée, l’option `local_infile`, et produit un dossier au lieu d’un seul fichier SQL.
+
+**Workbench (Migration Wizard)** : interface graphique facile. Dans mon test, l’événement n’a pas été migré, et le rapport indiquait 0 procédure alors qu’elle était présente : il faut toujours vérifier. Il est aussi moins adapté à l’automatisation.
