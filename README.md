@@ -120,3 +120,21 @@ LINES TERMINATED BY '\n';
 Les 3 lignes sont importées, sans avertissement.
 
 ![Import CSV](15_import_csv.png)
+
+## Étape 6 : Clonage et migration avec MySQL Shell
+
+MySQL Shell a été ajouté avec MySQL Installer. La méthode `dba.cloneDatabase` de l’énoncé ne fait pas partie de l’AdminAPI. J’ai donc utilisé les utilitaires officiels `util.dumpSchemas` et `util.loadDump`, sur une base `universite_prod` vide :
+
+```js
+session.runSql("SET GLOBAL local_infile = ON")
+util.dumpSchemas(['universite_dev'], 'C:/Users/poste/Documents/lab10/dump_dev', {threads: 4})
+util.loadDump('C:/Users/poste/Documents/lab10/dump_dev', {schema: 'universite_prod', threads: 4})
+```
+
+Résultat : 4 tables et 12 lignes chargées, 0 avertissement.
+
+![Chargement](17_shell_load.png)
+
+Vérification : les tables, le trigger, la procédure et l’événement sont présents.
+
+![Vérification](18_verification_shell.png)
