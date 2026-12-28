@@ -65,3 +65,26 @@ mysql -u root -p --default-character-set=utf8mb4 universite_prod < data_etudiant
 Résultat : les 3 tables existent, ETUDIANT contient 3 lignes, COURS et INSCRIPTION sont vides.
 
 ![Vérification](10_verification_partielle.png)
+
+## Étape 4 : Sauvegarde parallèle avec mysqlpump
+
+Export de la base `universite_dev` seule, avec 4 threads :
+
+```bat
+mysqlpump -u root -p --default-character-set=utf8mb4 --default-parallelism=4 --databases universite_dev > universite_dev_pump.sql
+```
+
+![mysqlpump](11_mysqlpump.png)
+
+Le fichier désigne la base `universite_dev`. J’ai donc créé une copie où ce nom est remplacé par `universite_prod`, supprimé l’ancienne base `universite_prod`, puis importé :
+
+```bat
+powershell -Command "[IO.File]::WriteAllText((Join-Path $PWD 'universite_prod_pump.sql'), [IO.File]::ReadAllText((Join-Path $PWD 'universite_dev_pump.sql')).Replace('universite_dev','universite_prod'))"
+mysql -u root -p --default-character-set=utf8mb4 < universite_prod_pump.sql
+```
+
+![Import](12_import_pump.png)
+
+Les 3 tables contiennent chacune 3 lignes. Remarque : `mysqlpump` est déprécié depuis MySQL 8.0.34.
+
+![Vérification](13_verification_pump.png)
