@@ -191,3 +191,17 @@ mysql -u root -p --default-character-set=utf8mb4 universite_prod < recent_ins.sq
 La table INSCRIPTION de `universite_prod` contient maintenant 4 lignes, dont la nouvelle.
 
 ![Import incrémental](25_import_incremental.png)
+
+## Étape 9 : Automatisation par script
+
+Le script `migrate.sh` fait le dump de `universite_dev`, l’importe dans `universite_prod`, puis exporte INSCRIPTION en CSV.
+
+Adaptations pour Windows : exécution avec Git Bash, mot de passe demandé au lancement (non écrit dans le fichier), dossier CSV autorisé par `secure_file_priv`, et nom de CSV horodaté pour éviter l’erreur « file already exists ».
+
+```bash
+sed -i 's/\r$//' migrate.sh
+chmod +x migrate.sh
+./migrate.sh
+```
+
+![Script](26_script.png)
