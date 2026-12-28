@@ -138,3 +138,34 @@ Résultat : 4 tables et 12 lignes chargées, 0 avertissement.
 Vérification : les tables, le trigger, la procédure et l’événement sont présents.
 
 ![Vérification](18_verification_shell.png)
+
+## Étape 7 : Migration Wizard (Workbench)
+
+Lancement par Database > Migration Wizard, avec la connexion locale comme source et comme cible. Seul le schéma `universite_dev` est sélectionné.
+
+![Sélection](19_wizard_schemas.png)
+
+Dans « Manual Editing », le schéma cible est renommé en `universite_prod`.
+
+![Renommage](20_wizard_rename.png)
+
+Le rapport indique 4 tables et 1 trigger, sans problème de migration.
+
+![Rapport](21_wizard_report.png)
+
+La vérification montre aussi la procédure dans `universite_prod`, mais aucun événement.
+
+![Vérification](22_verification_wizard.png)
+
+L’événement `ev_nettoyage` a donc été recréé manuellement :
+
+```sql
+USE universite_prod;
+CREATE EVENT ev_nettoyage ON SCHEDULE EVERY 1 DAY
+DO DELETE FROM INSCRIPTION
+WHERE date_inscription < CURDATE() - INTERVAL 10 YEAR;
+```
+
+Résultat final : 3 étudiants, 3 cours et 3 inscriptions.
+
+![Événement](23_event_verification.png)
